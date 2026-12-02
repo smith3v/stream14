@@ -17,8 +17,8 @@ gate is one continuous hour; the target is not a qualification claim. See the
   the controls scroll on the right, and **More → Navigate** replaces the hidden
   tab bar. Navigation and rotation don't start or stop media outputs.
 - **Camera preview** opens the composed preview and requests camera and
-  microphone permission in context. A denial points to Settings. Choose quality
-  before opening the camera. The preview puts compatible rear-lens selection
+  microphone permission in context. A denial points to Settings. Choose resolution and bitrate
+  independently before opening the camera. The preview puts compatible rear-lens selection
   next to microphone mute. Wide is the
   default; Ultra Wide and Telephoto are shown when supported. Zoom is relative
   to the selected lens and limited by the device and the 10× app cap. Use the
@@ -80,10 +80,19 @@ Rear camera + system microphone
         └─ RTMPSPublisher (bounded transport → YouTube)
 ```
 
-| Profile | Canvas | Video target |
-| --- | --- | --- |
-| 1080p30 (default) | 1920 × 1080 | 14 Mbps |
-| 720p30 | 1280 × 720 | 8 Mbps |
+| Resolution | Canvas | Economy | Balanced | High quality (default) |
+| --- | --- | --- | --- | --- |
+| 1080p30 (default) | 1920 × 1080 | 7 Mbps | 10 Mbps | 14 Mbps |
+| 720p30 | 1280 × 720 | 4 Mbps | 6 Mbps | 8 Mbps |
+
+Resolution and bitrate selections persist together and are frozen from camera
+open through capture close, including recovery. Changing resolution preserves the
+selected bitrate tier. Legacy profile values retain the original High quality
+rates. Both outputs use the selected target; a lower tier also reduces local
+recording quality. YouTube binding compatibility depends on resolution and frame
+rate, not bitrate. Diagnostics include the selected video bitrate target.
+CBR and peak rate limits require separate device qualification; this change
+retains the existing average-bitrate VideoToolbox configuration.
 
 Both profiles use 30 fps, SDR Rec. 709 H.264 with a two-second maximum keyframe
 interval, and AAC-LC stereo at 44.1 kHz / 128 kbps. VideoToolbox targets average

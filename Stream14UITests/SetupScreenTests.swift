@@ -1045,9 +1045,13 @@ final class SetupScreenTests: XCTestCase {
         let initialProfile = initial.buttons["sessionProfile"]
         XCTAssertTrue(initialProfile.waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(initialProfile.frame.height, 44)
+        let initialBitrate = initial.buttons["videoBitrate"]
+        XCTAssertTrue(initialBitrate.exists)
+        initialBitrate.tap()
+        initial.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Economy ·")).firstMatch.tap()
         initialProfile.tap()
-        initial.buttons["720p30 · 8 Mbps"].tap()
-        expectation(for: NSPredicate(format: "value == %@", "720p30 · 8 Mbps"), evaluatedWith: initialProfile)
+        initial.buttons["720p30 · 4 Mbps"].tap()
+        expectation(for: NSPredicate(format: "value == %@", "720p30 · 4 Mbps"), evaluatedWith: initialProfile)
         waitForExpectations(timeout: 5)
         XCTAssertFalse(initial.buttons["recordSample"].exists)
         initial.terminate()
@@ -1059,7 +1063,8 @@ final class SetupScreenTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
         XCTAssertTrue(profile.waitForExistence(timeout: 5))
-        XCTAssertEqual(profile.value as? String, "720p30 · 8 Mbps")
+        XCTAssertEqual(profile.value as? String, "720p30 · 4 Mbps")
+        XCTAssertEqual(app.buttons["videoBitrate"].value as? String, "Economy · 4 Mbps")
         for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight] {
             XCUIDevice.shared.orientation = orientation
             scrollTo(profile, in: app)
@@ -1072,7 +1077,13 @@ final class SetupScreenTests: XCTestCase {
             try auditInterface(app)
         }
         profile.tap()
-        app.buttons["1080p30 · 14 Mbps"].tap()
+        app.buttons["1080p30 · 7 Mbps"].tap()
+        expectation(for: NSPredicate(format: "value == %@", "1080p30 · 7 Mbps"), evaluatedWith: profile)
+        waitForExpectations(timeout: 5)
+        let bitrate = app.buttons["videoBitrate"]
+        scrollTo(bitrate, in: app)
+        bitrate.tap()
+        app.buttons["High quality · 14 Mbps"].tap()
         expectation(for: NSPredicate(format: "value == %@", "1080p30 · 14 Mbps"), evaluatedWith: profile)
         waitForExpectations(timeout: 5)
     }

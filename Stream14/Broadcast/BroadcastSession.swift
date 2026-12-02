@@ -1381,7 +1381,7 @@ nonisolated struct StreamKeyIntent: Identifiable, Sendable, CustomReflectable {
         guard ["inactive", "ready", "active"].contains(stream.status?.streamStatus ?? ""),
               stream.cdn?.ingestionType == "rtmp",
               (stream.cdn?.resolution == "variable" && stream.cdn?.frameRate == "variable") ||
-                (stream.cdn?.resolution == (intent.profile == .hd ? "720p" : "1080p") && stream.cdn?.frameRate == "30fps") else { throw StartError.changed }
+                (stream.cdn?.resolution == intent.profile.youtubeResolution && stream.cdn?.frameRate == "30fps") else { throw StartError.changed }
         let destination = try YouTubeIngestionDestination(address: stream.cdn?.ingestionInfo?.rtmpsIngestionAddress,
                                                          streamName: stream.cdn?.ingestionInfo?.streamName)
         guard destination.endpoint == original.destination.endpoint, destination.streamName == original.destination.streamName else { throw StartError.changed }

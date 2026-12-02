@@ -19,7 +19,8 @@ developer through TestFlight feedback. Leave out sensitive attachments.
 
 ## Using stream14
 
-- In **Session**, choose the profile before opening the camera. Tap **Check
+- In **Session**, choose the resolution and bitrate before opening the camera. Lower bitrate
+  reduces bandwidth and local recording quality; High quality preserves the original rates. Tap **Check
   camera and sound** for preview. Allow camera and microphone in iOS Settings
   if previously denied. Apply an empty URL in Overlay settings to disable an
   unavailable source.
