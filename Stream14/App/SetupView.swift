@@ -19,6 +19,7 @@ struct SetupView: View {
     @State private var sessionHasRun = false
     @State private var showingLensChoices = false
     @State private var showingProfileChoices = false
+    @State private var showingBitrateChoices = false
     @State private var showingOverlayTest = false
     @State private var overlayURLDraft = ""
     @State private var zoomDraft = 1.0
@@ -677,16 +678,30 @@ struct SetupView: View {
         }
     }
 
-    private var profileControls: some View {
+    @ViewBuilder private var profileControls: some View {
         Button(experiment.profile.label, systemImage: "video") { showingProfileChoices = true }
             .accessibilityLabel("Session profile")
             .accessibilityValue(experiment.profile.label)
             .accessibilityIdentifier("sessionProfile")
             .confirmationDialog("Session profile", isPresented: $showingProfileChoices, titleVisibility: .visible) {
-                ForEach(SessionProfile.allCases) { profile in
+                ForEach(SessionProfile.Resolution.allCases) { resolution in
+                    let profile = SessionProfile(resolution: resolution, bitrate: experiment.profile.bitrate)
                     Button(profile.label) { experiment.selectProfile(profile) }
                 }
                 Button("Cancel", role: .cancel) {}
+            }
+        Button("Bitrate: " + experiment.profile.bitrateLabel, systemImage: "speedometer") { showingBitrateChoices = true }
+            .accessibilityLabel("Video bitrate")
+            .accessibilityValue(experiment.profile.bitrateLabel)
+            .accessibilityIdentifier("videoBitrate")
+            .confirmationDialog("Video bitrate", isPresented: $showingBitrateChoices, titleVisibility: .visible) {
+                ForEach(SessionProfile.Bitrate.allCases) { bitrate in
+                    let profile = SessionProfile(resolution: experiment.profile.resolution, bitrate: bitrate)
+                    Button(profile.bitrateLabel) { experiment.selectProfile(profile) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Applies to both the local recording and YouTube upload.")
             }
     }
 

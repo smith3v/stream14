@@ -53,6 +53,7 @@ nonisolated struct QualificationReport: Codable, Sendable {
     var schema = 1
     var diagnosticSession = UUID()
     let profile: Profile
+    var targetVideoBitRate: Int?
     var codec = Codec.h264AACMP4
     var end = End.checkpoint
     var recording = Recording.pending
@@ -79,7 +80,10 @@ nonisolated struct QualificationReport: Codable, Sendable {
     var observations: [Observation] = []
     static let observationLimit = 120
 
-    init(profile: SessionProfile) { self.profile = profile == .fullHD ? .fullHD : .hd }
+    init(profile: SessionProfile) {
+        self.profile = profile.resolution == .fullHD ? .fullHD : .hd
+        targetVideoBitRate = profile.videoBitRate
+    }
 
     mutating func observe(_ observation: Observation) {
         // Reject invalid clocks rather than poisoning JSON or going backwards.

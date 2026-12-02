@@ -55,7 +55,7 @@ nonisolated struct YouTubeIngestionStream: Decodable, Sendable, CustomReflectabl
         guard ["inactive", "ready"].contains(status?.streamStatus ?? ""),
               let reusable = contentDetails?.isReusable, !appCreated || !reusable,
               cdn?.ingestionType == "rtmp" else { throw YouTubeBindingError.unsafeStream }
-        let resolution = profile == .hd ? "720p" : "1080p"
+        let resolution = profile.youtubeResolution
         guard (cdn?.resolution == "variable" && cdn?.frameRate == "variable") ||
                 (cdn?.resolution == resolution && cdn?.frameRate == "30fps") else { throw YouTubeBindingError.incompatibleStream }
         guard let health = status?.healthStatus,
