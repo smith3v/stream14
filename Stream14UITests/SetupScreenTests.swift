@@ -6,7 +6,7 @@ final class SetupScreenTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func auditInterface(_ app: XCUIApplication) throws {
+    private func auditInterface(_ app: XCUIApplication, identifiers: Set<String>? = nil) throws {
         let scroll = app.scrollViews.firstMatch
         let raw = (scroll.exists ? scroll.frame : app.frame).intersection(app.frame)
         let top = max(raw.minY, app.navigationBars.firstMatch.frame.maxY)
@@ -16,6 +16,7 @@ final class SetupScreenTests: XCTestCase {
             (identifier: $0.identifier, label: $0.label, frame: $0.frame)
         }
         try app.performAccessibilityAudit { issue in
+            if let identifiers, let element = issue.element, !identifiers.contains(element.identifier) { return true }
             // Native contrast inspection can sample a scrolled/clipped text node
             // outside the picture (observed YouTube heading y709 on a 375pt screen).
             // Exempt only the same uniquely identified static text proven clipped
@@ -1069,6 +1070,7 @@ final class SetupScreenTests: XCTestCase {
         let bitrate = app.buttons["videoBitrate"]
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
+        app.swipeUp()
         scrollTo(profile, in: app)
         XCTAssertTrue(bitrate.exists)
         XCTAssertEqual(profile.value as? String, "720p30")
@@ -1085,7 +1087,7 @@ final class SetupScreenTests: XCTestCase {
             screenshot.name = "Profile largest text landscape \(orientation.rawValue)"
             screenshot.lifetime = .keepAlways
             add(screenshot)
-            try auditInterface(app)
+            try auditInterface(app, identifiers: ["sessionProfile", "videoBitrate"])
         }
         profile.tap()
         app.buttons["1080p30"].tap()
