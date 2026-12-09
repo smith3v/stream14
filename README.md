@@ -12,7 +12,9 @@ locally without a Google account.
    **Enable auto-stop**. In **Session**, connect YouTube and choose the event.
    Check the channel, title, and visibility.
 2. Set an optional HTTPS overlay in **More → Settings → Overlay**. Choose
-   **1080p30** (default) or **720p30** before opening the camera. Tap **Check
+   **1080p30** (default) or **720p30**, then select **Economy**, **Balanced** or
+   **High quality** (default) bitrate before opening the camera. The bitrate
+   applies to both the upload and local MP4. Tap **Check
    camera and sound** and check the picture and microphone meter.
 3. In landscape, tap **Record only** or **Start recording and streaming**.
    Confirm the event before going live. **Local saving**, **Upload**, and

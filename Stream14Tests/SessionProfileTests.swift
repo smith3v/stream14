@@ -24,10 +24,29 @@ struct SessionProfileTests {
             #expect(!profile.audioSettings(muted: false).isMuted)
             #expect(RearCameraLens.supportsProfile(width: Int32(profile.width), height: Int32(profile.height),
                 subtype: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, frameRates: [30...30], profile: profile))
-            let other: SessionProfile = profile == .fullHD ? .hd : .fullHD
+            let other: SessionProfile = profile.resolution == .fullHD ? .hd : .fullHD
             #expect(!RearCameraLens.supportsProfile(width: Int32(other.width), height: Int32(other.height),
                 subtype: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, frameRates: [30...30], profile: profile))
         }
+    }
+
+    @Test func bitratePresetsRoundTripAndPreserveResolution() {
+        let rates: [[Int]] = [[7_000_000, 10_000_000, 14_000_000], [4_000_000, 6_000_000, 8_000_000]]
+        for (index, resolution) in SessionProfile.Resolution.allCases.enumerated() {
+            for (offset, bitrate) in SessionProfile.Bitrate.allCases.enumerated() {
+                let profile = SessionProfile(resolution: resolution, bitrate: bitrate)
+                #expect(profile.resolution == resolution)
+                #expect(profile.bitrate == bitrate)
+                #expect(profile.videoBitRate == rates[index][offset])
+                #expect(SessionProfile(rawValue: profile.rawValue) == profile)
+                #expect(profile.youtubeResolution == (resolution == .hd ? "720p" : "1080p"))
+                let settings = profile.videoSettings[AVVideoCompressionPropertiesKey] as? [String: Any]
+                #expect(settings?[AVVideoAverageBitRateKey] as? Int == rates[index][offset])
+                #expect(QualificationReport(profile: profile).targetVideoBitRate == rates[index][offset])
+            }
+        }
+        #expect(SessionProfile(rawValue: "1080p30") == .fullHD)
+        #expect(SessionProfile(rawValue: "720p30") == .hd)
     }
 
     @Test @MainActor func selectionRebuildsCanvasWithoutOpeningCameraOrLosingHideIntent() {
@@ -60,6 +79,7 @@ struct SessionProfileTests {
         #expect(session.phase == .preparing)
         #expect(!session.canSelectProfile)
         session.selectProfile(.hd)
+        session.selectProfile(.fullHDEconomy)
         #expect(session.profile == .fullHD)
         #expect(session.renderer.profile == .fullHD)
         session.requestStop()

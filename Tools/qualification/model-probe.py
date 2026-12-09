@@ -10,7 +10,16 @@ root = Path(__file__).resolve().parents[2]
 out = Path(sys.argv[1]).resolve()
 out.mkdir(parents=True, exist_ok=False)
 (out / 'Boundary.swift').write_text('''import Foundation
-nonisolated enum SessionProfile { case fullHD, hd }
+nonisolated enum SessionProfile {
+    enum Resolution { case fullHD, hd }
+    case fullHD, hd
+    var resolution: Resolution { self == .fullHD ? .fullHD : .hd }
+    var videoBitRate: Int { self == .fullHD ? 14_000_000 : 8_000_000 }
+}
+nonisolated enum SharedMediaEncoder {
+    enum Failure: String, Codable, Sendable { case configuration }
+}
+nonisolated enum UploadStartupFailure: String, Codable, Sendable { case configuration }
 nonisolated enum RTMPSPublisher {
     struct Metrics: Sendable {
         var acceptedPackets = 0
@@ -40,7 +49,9 @@ nonisolated enum RTMPSPublisher {
             let checkpoint = QualificationCheckpoint()
             try await checkpoint.save(report, id: id, directory: directory)
             let loaded = try await checkpoint.load(id: id, directory: directory)
-            guard loaded.observationCount == 1081 else { fatalError("checkpointFailed") }
+            guard loaded.observationCount == 1081, loaded.targetVideoBitRate == 14_000_000 else {
+                fatalError("checkpointFailed")
+            }
             try loaded.sanitizedData().write(to: directory.appendingPathComponent("exported-summary.json"))
             print("boundedModelCheckpointExportPassed")
         } catch { fatalError("modelProbeUnavailable") }

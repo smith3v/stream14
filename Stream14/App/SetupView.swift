@@ -19,6 +19,7 @@ struct SetupView: View {
     @State private var sessionHasRun = false
     @State private var showingLensChoices = false
     @State private var showingProfileChoices = false
+    @State private var showingBitrateChoices = false
     @State private var showingOverlayTest = false
     @State private var overlayURLDraft = ""
     @State private var zoomDraft = 1.0
@@ -678,15 +679,48 @@ struct SetupView: View {
     }
 
     private var profileControls: some View {
-        Button(experiment.profile.label, systemImage: "video") { showingProfileChoices = true }
-            .accessibilityLabel("Session profile")
-            .accessibilityValue(experiment.profile.label)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                resolutionControl
+                bitrateControl
+            }
+            .fixedSize(horizontal: true, vertical: false)
+
+            VStack(alignment: .leading, spacing: 8) {
+                resolutionControl
+                bitrateControl
+            }
+        }
+    }
+
+    private var resolutionControl: some View {
+        Button(experiment.profile.resolution.rawValue, systemImage: "video") { showingProfileChoices = true }
+            .accessibilityLabel("Video resolution")
+            .accessibilityValue(experiment.profile.resolution.rawValue)
             .accessibilityIdentifier("sessionProfile")
-            .confirmationDialog("Session profile", isPresented: $showingProfileChoices, titleVisibility: .visible) {
-                ForEach(SessionProfile.allCases) { profile in
-                    Button(profile.label) { experiment.selectProfile(profile) }
+            .confirmationDialog("Video resolution", isPresented: $showingProfileChoices, titleVisibility: .visible) {
+                ForEach(SessionProfile.Resolution.allCases) { resolution in
+                    Button(resolution.rawValue) {
+                        experiment.selectProfile(SessionProfile(resolution: resolution, bitrate: experiment.profile.bitrate))
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
+            }
+    }
+
+    private var bitrateControl: some View {
+        Button("Bitrate: " + experiment.profile.bitrateValueLabel, systemImage: "speedometer") { showingBitrateChoices = true }
+            .accessibilityLabel("Video bitrate")
+            .accessibilityValue(experiment.profile.bitrateValueLabel)
+            .accessibilityIdentifier("videoBitrate")
+            .confirmationDialog("Video bitrate", isPresented: $showingBitrateChoices, titleVisibility: .visible) {
+                ForEach(SessionProfile.Bitrate.allCases) { bitrate in
+                    let profile = SessionProfile(resolution: experiment.profile.resolution, bitrate: bitrate)
+                    Button(profile.bitrateLabel) { experiment.selectProfile(profile) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Applies to both the local recording and YouTube upload.")
             }
     }
 

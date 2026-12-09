@@ -21,7 +21,9 @@ nonisolated struct PendingBroadcastIntent: Codable, Equatable, Sendable {
     }
 
     func matches(channelID: String, broadcastID: String, profile: SessionProfile) -> Bool {
-        self.channelID == channelID && self.broadcastID == broadcastID && self.profile == profile.rawValue
+        // A bitrate change leaves the pre-publication binding request compatible.
+        guard let savedProfile = SessionProfile(rawValue: self.profile) else { return false }
+        return self.channelID == channelID && self.broadcastID == broadcastID && savedProfile.resolution == profile.resolution
     }
 }
 
