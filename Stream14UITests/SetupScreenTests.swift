@@ -1044,14 +1044,21 @@ final class SetupScreenTests: XCTestCase {
         initial.launch()
         let initialProfile = initial.buttons["sessionProfile"]
         XCTAssertTrue(initialProfile.waitForExistence(timeout: 5))
-        XCTAssertGreaterThanOrEqual(initialProfile.frame.height, 44)
         let initialBitrate = initial.buttons["videoBitrate"]
-        XCTAssertTrue(initialBitrate.exists)
+        scrollTo(initialProfile, in: initial)
+        XCTAssertTrue(initialBitrate.isHittable)
+        XCTAssertEqual(initialProfile.label, "Video resolution")
+        XCTAssertEqual(initialBitrate.label, "Video bitrate")
+        XCTAssertGreaterThanOrEqual(initialProfile.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(initialBitrate.frame.height, 44)
+        XCTAssertEqual(initialProfile.frame.midY, initialBitrate.frame.midY, accuracy: 1)
+        XCTAssertLessThanOrEqual(initialProfile.frame.maxX, initialBitrate.frame.minX)
         initialBitrate.tap()
         initial.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Economy ·")).firstMatch.tap()
         initialProfile.tap()
-        initial.buttons["720p30 · 4 Mbps"].tap()
-        expectation(for: NSPredicate(format: "value == %@", "720p30 · 4 Mbps"), evaluatedWith: initialProfile)
+        initial.buttons["720p30"].tap()
+        expectation(for: NSPredicate(format: "value == %@", "720p30"), evaluatedWith: initialProfile)
+        expectation(for: NSPredicate(format: "value == %@", "4 Mbps"), evaluatedWith: initialBitrate)
         waitForExpectations(timeout: 5)
         XCTAssertFalse(initial.buttons["recordSample"].exists)
         initial.terminate()
@@ -1059,12 +1066,16 @@ final class SetupScreenTests: XCTestCase {
         // across termination into the native accessibility audit.
         let app = XCUIApplication()
         let profile = app.buttons["sessionProfile"]
+        let bitrate = app.buttons["videoBitrate"]
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
-        XCTAssertTrue(profile.waitForExistence(timeout: 5))
-        XCTAssertEqual(profile.value as? String, "720p30 · 4 Mbps")
-        XCTAssertEqual(app.buttons["videoBitrate"].value as? String, "Economy · 4 Mbps")
+        scrollTo(profile, in: app)
+        XCTAssertTrue(bitrate.exists)
+        XCTAssertEqual(profile.value as? String, "720p30")
+        XCTAssertEqual(bitrate.value as? String, "4 Mbps")
+        XCTAssertLessThanOrEqual(profile.frame.maxY, bitrate.frame.minY)
+        scrollTo(bitrate, in: app)
+        XCTAssertGreaterThanOrEqual(bitrate.frame.height, 44)
         for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight] {
             XCUIDevice.shared.orientation = orientation
             scrollTo(profile, in: app)
@@ -1077,15 +1088,16 @@ final class SetupScreenTests: XCTestCase {
             try auditInterface(app)
         }
         profile.tap()
-        app.buttons["1080p30 · 7 Mbps"].tap()
-        expectation(for: NSPredicate(format: "value == %@", "1080p30 · 7 Mbps"), evaluatedWith: profile)
+        app.buttons["1080p30"].tap()
+        expectation(for: NSPredicate(format: "value == %@", "1080p30"), evaluatedWith: profile)
+        expectation(for: NSPredicate(format: "value == %@", "7 Mbps"), evaluatedWith: bitrate)
         waitForExpectations(timeout: 5)
-        let bitrate = app.buttons["videoBitrate"]
         scrollTo(bitrate, in: app)
         bitrate.tap()
         app.buttons["High quality · 14 Mbps"].tap()
-        expectation(for: NSPredicate(format: "value == %@", "1080p30 · 14 Mbps"), evaluatedWith: profile)
+        expectation(for: NSPredicate(format: "value == %@", "14 Mbps"), evaluatedWith: bitrate)
         waitForExpectations(timeout: 5)
+        XCTAssertEqual(profile.value as? String, "1080p30")
     }
 
     func testLaunchShowsHonestSetupStatus() throws {

@@ -678,21 +678,40 @@ struct SetupView: View {
         }
     }
 
-    @ViewBuilder private var profileControls: some View {
-        Button(experiment.profile.label, systemImage: "video") { showingProfileChoices = true }
-            .accessibilityLabel("Session profile")
-            .accessibilityValue(experiment.profile.label)
+    private var profileControls: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                resolutionControl
+                bitrateControl
+            }
+            .fixedSize(horizontal: true, vertical: false)
+
+            VStack(alignment: .leading, spacing: 8) {
+                resolutionControl
+                bitrateControl
+            }
+        }
+    }
+
+    private var resolutionControl: some View {
+        Button(experiment.profile.resolution.rawValue, systemImage: "video") { showingProfileChoices = true }
+            .accessibilityLabel("Video resolution")
+            .accessibilityValue(experiment.profile.resolution.rawValue)
             .accessibilityIdentifier("sessionProfile")
-            .confirmationDialog("Session profile", isPresented: $showingProfileChoices, titleVisibility: .visible) {
+            .confirmationDialog("Video resolution", isPresented: $showingProfileChoices, titleVisibility: .visible) {
                 ForEach(SessionProfile.Resolution.allCases) { resolution in
-                    let profile = SessionProfile(resolution: resolution, bitrate: experiment.profile.bitrate)
-                    Button(profile.label) { experiment.selectProfile(profile) }
+                    Button(resolution.rawValue) {
+                        experiment.selectProfile(SessionProfile(resolution: resolution, bitrate: experiment.profile.bitrate))
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
             }
-        Button("Bitrate: " + experiment.profile.bitrateLabel, systemImage: "speedometer") { showingBitrateChoices = true }
+    }
+
+    private var bitrateControl: some View {
+        Button("Bitrate: " + experiment.profile.bitrateValueLabel, systemImage: "speedometer") { showingBitrateChoices = true }
             .accessibilityLabel("Video bitrate")
-            .accessibilityValue(experiment.profile.bitrateLabel)
+            .accessibilityValue(experiment.profile.bitrateValueLabel)
             .accessibilityIdentifier("videoBitrate")
             .confirmationDialog("Video bitrate", isPresented: $showingBitrateChoices, titleVisibility: .visible) {
                 ForEach(SessionProfile.Bitrate.allCases) { bitrate in

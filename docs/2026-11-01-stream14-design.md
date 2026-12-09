@@ -17,8 +17,10 @@ gate is one continuous hour; the target is not a qualification claim. See the
   the controls scroll on the right, and **More → Navigate** replaces the hidden
   tab bar. Navigation and rotation don't start or stop media outputs.
 - **Camera preview** opens the composed preview and requests camera and
-  microphone permission in context. A denial points to Settings. Choose resolution and bitrate
-  independently before opening the camera. The preview puts compatible rear-lens selection
+  microphone permission in context. A denial points to Settings. Before opening the camera,
+  choose **1080p30** or **720p30** and set the target with **Bitrate: X Mbps**.
+  The two controls share a row when they fit and stack when space is limited.
+  The preview puts compatible rear-lens selection
   next to microphone mute. Wide is the
   default; Ultra Wide and Telephoto are shown when supported. Zoom is relative
   to the selected lens and limited by the device and the 10× app cap. Use the

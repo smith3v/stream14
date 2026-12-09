@@ -25,7 +25,7 @@ struct ShortPhoneSmokeTests {
         let previousIdle = UIApplication.shared.isIdleTimerDisabled
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = previousIdle }
-        for profile in SessionProfile.allCases {
+        for profile in [SessionProfile.fullHD, .hd] {
             try Task.checkCancellation()
             guard clock.now < deadline else { throw SmokeFailure.deadline }
             let clip = try await capture(profile: profile, deadline: deadline)

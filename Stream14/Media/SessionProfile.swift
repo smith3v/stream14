@@ -70,8 +70,9 @@ nonisolated enum SessionProfile: String, CaseIterable, Identifiable, Sendable {
     var audioChannels: UInt32 { 2 }
     var audioBitRate: Int { 128_000 }
     var keyframeSeconds: Int { 2 }
-    var label: String { "\(resolution.rawValue) · \(videoBitRate / 1_000_000) Mbps" }
-    var bitrateLabel: String { "\(bitrate.rawValue) · \(videoBitRate / 1_000_000) Mbps" }
+    var bitrateValueLabel: String { "\(videoBitRate / 1_000_000) Mbps" }
+    var label: String { "\(resolution.rawValue) · \(bitrateValueLabel)" }
+    var bitrateLabel: String { "\(bitrate.rawValue) · \(bitrateValueLabel)" }
     static let preferenceKey = "sessionProfile"
 
     static func saved(in defaults: UserDefaults = .standard) -> Self {
