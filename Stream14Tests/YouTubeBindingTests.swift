@@ -72,6 +72,9 @@ import Testing
         let context = PendingRemoteBroadcast(channelID: "fixture-channel", eventID: "fixture-event",
             interrupted: true, streamID: "existing-stream", profileName: SessionProfile.fullHD.rawValue)
         #expect(try await binding.prepareResumeConfirmed(context: context, profile: .fullHD, generation: 1).streamID == "existing-stream")
+        await #expect(throws: YouTubeBindingError.bindingConflict) {
+            try await binding.prepareResumeConfirmed(context: context, profile: .fullHDEconomy, generation: 1)
+        }
         let requests = await server.requests
         #expect(requests.allSatisfy { $0.httpMethod == "GET" })
         #expect(requests.filter { $0.url?.path.hasSuffix("liveBroadcasts") == true }
@@ -139,6 +142,31 @@ import Testing
         await server.setBindMode(.success)
         let resumed = YouTubeBinding(client: makeClient(server), store: store)
         #expect(try await prepare(resumed).streamID == "created-stream")
+        #expect(await server.inserts == 1)
+        #expect(await server.binds == 2)
+    }
+
+    @Test func changingBitrateKeepsPendingBindingAndRejectsADifferentStream() async throws {
+        let server = BindingFixtureServer(bound: nil, bindMode: .timeoutBefore)
+        let (binding, store, _) = try makeBinding(server)
+        await #expect(throws: YouTubeBindingError.bindingUnconfirmed) { try await prepare(binding) }
+        let pending = try #require(try store.load())
+        #expect(pending.createdStreamID == "created-stream")
+
+        let resumed = YouTubeBinding(client: makeClient(server), store: store)
+        await server.setBound("existing-stream")
+        await #expect(throws: YouTubeBindingError.bindingConflict) {
+            try await prepare(resumed, profile: .fullHDEconomy)
+        }
+        #expect(await server.binds == 1)
+        #expect(try store.load() == pending)
+
+        await server.setBound(nil)
+        await server.setBindMode(.success)
+        let prepared = try await prepare(resumed, profile: .fullHDEconomy)
+        #expect(prepared.streamID == "created-stream")
+        #expect(prepared.profile == .fullHDEconomy)
+        #expect(try store.load()?.operationID == pending.operationID)
         #expect(await server.inserts == 1)
         #expect(await server.binds == 2)
     }
@@ -326,8 +354,8 @@ import Testing
         #expect(!binding.isPreparing)
     }
 
-    private func prepare(_ binding: YouTubeBinding) async throws -> PreparedYouTubeIngestion {
-        try await binding.prepareConfirmed(eventID: "fixture-event", channelID: "fixture-channel", profile: .fullHD, generation: 1)
+    private func prepare(_ binding: YouTubeBinding, profile: SessionProfile = .fullHD) async throws -> PreparedYouTubeIngestion {
+        try await binding.prepareConfirmed(eventID: "fixture-event", channelID: "fixture-channel", profile: profile, generation: 1)
     }
     private func makeBinding(_ server: BindingFixtureServer, access: BindingAccess? = nil, timeout: Duration = .seconds(45)) throws -> (YouTubeBinding, PendingBroadcastIntentStore, URL) {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

@@ -191,9 +191,10 @@ For a **Connected YouTube event**, use the following lifecycle.
   60 seconds and the remote End attempt at 15 seconds.
 - Keep protected, backup-excluded journals for uncertain create/bind and
   testing/live/complete operations. Record intent before mutation and keep a
-  known created stream ID before retrying a bind. Read exact-event state before
-  retrying a mutation; an ambiguous create or transition must not be blindly
-  repeated. Keep publishing blocked when journal state is corrupt or status
+  known created stream ID before retrying a bind. Changing bitrate preserves a
+  pending binding request for the same channel, event and resolution. Read the
+  exact event state before retrying a mutation. An ambiguous create or transition
+  must not be blindly repeated. Keep publishing blocked when journal state is corrupt or status
   cannot be safely reconciled. End starts local shutdown independently of the
   bounded remote Complete attempt.
 - While the shared capture and encoder pipeline is active, retry a dropped
