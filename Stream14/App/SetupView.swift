@@ -235,7 +235,7 @@ struct SetupView: View {
                         }
                         .disabled(!experiment.canEditOverlayURL)
                         .accessibilityIdentifier("applyOverlayURL")
-                        Button("Use reference URL") { overlayURLDraft = "https://heren14-overlay.smith3v.com/overlay.html" }
+                        Button("Use reference URL") { overlayURLDraft = OverlayURLStore.referenceURL }
                             .disabled(!experiment.canEditOverlayURL)
                         Text(experiment.urlMessage)
                         Text("Apply saves this URL securely and starts the overlay automatically while the app is active. Apply an empty URL to disable it completely. Closing without applying discards edits. Source document access does not verify a separate scoring backend.")

@@ -25,7 +25,7 @@ struct OverlayTestView: View {
                             .accessibilityIdentifier("overlayURL")
                             .textFieldStyle(.roundedBorder)
                         Button("Load overlay") { renderer.load(url) }
-                        Button("Use reference URL") { url = "https://heren14-overlay.smith3v.com/overlay.html" }
+                        Button("Use reference URL") { url = OverlayURLStore.referenceURL }
                     }
                     Section("Browser rendering") {
                         Text("This screen tests the browser renderer. Camera samples still use the synthetic counter; saved web-overlay composition is the next stage.")

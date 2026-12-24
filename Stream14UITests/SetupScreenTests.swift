@@ -1137,6 +1137,7 @@ final class SetupScreenTests: XCTestCase {
         let field = app.textFields["overlayURL"]
         let original = field.value as? String
         app.buttons["Use reference URL"].tap()
+        XCTAssertEqual(field.value as? String, "https://overlay.heren11.nl/")
         app.buttons["Done"].tap()
         openOverlay(app)
         XCTAssertEqual(field.value as? String, original)

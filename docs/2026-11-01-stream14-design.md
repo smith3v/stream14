@@ -131,8 +131,9 @@ capture are outside scope.
 An optional operator-supplied HTTPS URL is stored in Keychain. Edit a draft and
 explicitly apply it while idle or in preview. Invalid input or storage failure
 leaves the active source unchanged. Clearing the URL explicitly disables the
-overlay; an example URL is opt-in. A configured overlay must be ready before
-Go Live. The operator can reload it or hide/show it manually.
+overlay. **Use reference URL** fills the draft with `https://overlay.heren11.nl/`.
+A configured overlay must be ready before Go Live. The operator can reload it
+or hide/show it manually.
 Keep the overlay status current while allowing 10 seconds of continuous
 unavailability before showing the recovery warning, **Retry overlay** and
 **Overlay settings**. A new profile or explicit reload restarts this delay.
