@@ -22,8 +22,8 @@ developer through TestFlight feedback. Leave out sensitive attachments.
 - In **Session**, choose the resolution and bitrate before opening the camera. Lower bitrate
   reduces bandwidth and local recording quality; High quality preserves the original rates. Tap **Check
   camera and sound** for preview. Allow camera and microphone in iOS Settings
-  if previously denied. Apply an empty URL in Overlay settings to disable an
-  unavailable source.
+  if previously denied. Clear the URL in Overlay settings to disable an
+  unavailable source. The address saves automatically when you finish editing.
 - For streaming, agree to the privacy policy and terms, connect YouTube,
   and choose an event in the intended channel. Google is optional for local
   recording. Google OAuth test users and TestFlight testers are separate lists.

@@ -21,7 +21,6 @@ struct SetupView: View {
     @State private var showingProfileChoices = false
     @State private var showingBitrateChoices = false
     @State private var showingOverlayTest = false
-    @State private var overlayURLDraft = ""
     @State private var zoomDraft = 1.0
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -94,9 +93,9 @@ struct SetupView: View {
             }
             .sheet(isPresented: $showingOverlayTest) {
                 NavigationStack {
-                    overlaySettingsForm
-                        .navigationTitle("Overlay")
-                        .toolbar { Button("Close overlay settings") { showingOverlayTest = false } }
+                    OverlaySettingsForm(experiment: experiment, closeLabel: "Close overlay settings") {
+                        showingOverlayTest = false
+                    }
                 }
             }
             .task {
@@ -219,29 +218,6 @@ struct SetupView: View {
         }
     }
 
-    private var overlaySettingsForm: some View {
-                    Form {
-                        if !experiment.canEditOverlayURL { Text("Overlay URL is locked while the session is active or finalizing. Reload and manual visibility remain available in Session.") }
-                        TextField("HTTPS overlay URL", text: $overlayURLDraft)
-                            .textFieldStyle(.roundedBorder)
-                            .keyboardType(.URL).textInputAutocapitalization(.never)
-                            .autocorrectionDisabled().privacySensitive()
-                            .disabled(!experiment.canEditOverlayURL)
-                            .accessibilityLabel("HTTPS overlay URL").accessibilityIdentifier("overlayURL")
-                        Button("Apply URL") {
-                            if experiment.applyOverlayURL(overlayURLDraft) {
-                                overlayURLDraft = experiment.overlayURL
-                            }
-                        }
-                        .disabled(!experiment.canEditOverlayURL)
-                        .accessibilityIdentifier("applyOverlayURL")
-                        Button("Use reference URL") { overlayURLDraft = OverlayURLStore.referenceURL }
-                            .disabled(!experiment.canEditOverlayURL)
-                        Text(experiment.urlMessage)
-                        Text("Apply saves this URL securely and starts the overlay automatically while the app is active. Apply an empty URL to disable it completely. Closing without applying discards edits. Source document access does not verify a separate scoring backend.")
-                    }
-    }
-
     private var settingsScreen: some View {
         NavigationStack {
             Form {
@@ -249,9 +225,9 @@ struct SetupView: View {
                     youTubeSettings().toolbar { Button("Done") { showingSettings = false } }
                 }
                 NavigationLink("Overlay") {
-                    overlaySettingsForm.navigationTitle("Overlay")
-                        .toolbar { Button("Done") { showingSettings = false } }
-                        .onAppear { overlayURLDraft = experiment.overlayURL }
+                    OverlaySettingsForm(experiment: experiment, closeLabel: "Done") {
+                        showingSettings = false
+                    }
                 }.accessibilityIdentifier("testWebOverlay")
                 NavigationLink("About & Legal") {
                     Form {
@@ -319,7 +295,6 @@ struct SetupView: View {
     }
 
     private func openOverlaySettings() {
-        overlayURLDraft = experiment.overlayURL
         showingOverlayTest = true
     }
 
@@ -550,7 +525,7 @@ struct SetupView: View {
     @ViewBuilder private var overlayRecovery: some View {
         if !experiment.broadcastOverlayReady && experiment.renderer.showsRecoveryActions {
             Text(experiment.canEditOverlayURL ?
-                "Configured overlay unavailable. Wait, retry, or open Overlay settings and apply an empty URL to explicitly disable it. Manual hide does not disable it." :
+                "Configured overlay unavailable. Wait, retry, or clear the URL in Overlay settings to disable it. Manual hide does not disable it." :
                 "Configured overlay unavailable. Retry while the session continues. To disable its URL, end the session, then open Overlay settings. Manual hide does not disable it.")
                 .font(.footnote).accessibilityIdentifier("overlayWarning")
             Button("Retry overlay") { experiment.renderer.reload() }
@@ -813,6 +788,73 @@ struct SetupView: View {
         guard let url = Bundle.main.url(forResource: "ThirdPartyNotices", withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "Notices unavailable." }
         return text
+    }
+}
+
+private struct OverlaySettingsForm: View {
+    let experiment: MediaSession
+    let closeLabel: LocalizedStringKey
+    let close: () -> Void
+    @State private var draft = ""
+    @State private var showingSaveError = false
+    @FocusState private var editingURL: Bool
+
+    var body: some View {
+        Form {
+            if !experiment.canEditOverlayURL {
+                Text("Overlay URL is locked while the session is active or finalizing. Reload and manual visibility remain available in Session.")
+            }
+            TextField("HTTPS overlay URL", text: $draft)
+                .textFieldStyle(.roundedBorder)
+                .keyboardType(.URL).submitLabel(.done)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
+                .focused($editingURL)
+                .onSubmit { saveDraft() }
+                .disabled(!experiment.canEditOverlayURL)
+                .accessibilityLabel("HTTPS overlay URL").accessibilityIdentifier("overlayURL")
+            Button("Use reference URL") {
+                draft = OverlayURLStore.referenceURL
+                saveDraft()
+            }
+            .disabled(!experiment.canEditOverlayURL)
+            if !experiment.urlMessage.isEmpty { Text(experiment.urlMessage) }
+            Text("The address saves automatically when you finish editing. Clear the field to disable the overlay.")
+        }
+        .navigationTitle("Overlay")
+        .toolbar {
+            Button {
+                if saveDraft() { close() }
+                else { showingSaveError = true }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityLabel(closeLabel)
+        }
+        .alert("Could not save overlay URL", isPresented: $showingSaveError) {
+            Button("Keep editing", role: .cancel) {}
+            Button("Discard changes", role: .destructive) {
+                draft = experiment.overlayURL
+                close()
+            }
+        } message: {
+            Text(experiment.urlMessage)
+        }
+        .onAppear { draft = experiment.overlayURL }
+        .onChange(of: editingURL) { _, editing in
+            if !editing { saveDraft() }
+        }
+        .onDisappear { _ = saveDraft() }
+    }
+
+    @discardableResult
+    private func saveDraft() -> Bool {
+        guard draft != experiment.overlayURL else { return true }
+        guard experiment.applyOverlayURL(draft) else { return false }
+        draft = experiment.overlayURL
+        return true
     }
 }
 

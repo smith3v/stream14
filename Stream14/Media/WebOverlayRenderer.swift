@@ -16,7 +16,7 @@ final class WebOverlayRenderer: NSObject, WKNavigationDelegate, WKUIDelegate {
     private(set) var healthy = false
     private(set) var showsRecoveryActions = false
     private var unavailableSince: TimeInterval?
-    private(set) var status = "Overlay disabled · apply an HTTPS URL to enable it."
+    private(set) var status = "Overlay disabled · enter an HTTPS URL to enable it."
     private(set) var captureMilliseconds: Double = 0
     private(set) var viewport = "No render yet"
     private(set) var health = OverlayHealth()
@@ -178,11 +178,11 @@ final class WebOverlayRenderer: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     func disable() {
         guard active || requestedURL != nil || fixture || image != nil else {
-            status = "Overlay disabled · apply an HTTPS URL to enable it."
+            status = "Overlay disabled · enter an HTTPS URL to enable it."
             return
         }
         reset()
-        status = "Overlay disabled · apply an HTTPS URL to enable it."
+        status = "Overlay disabled · enter an HTTPS URL to enable it."
     }
 
     func ensureRunning(_ text: String) {

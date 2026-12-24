@@ -272,7 +272,7 @@ final class SetupScreenTests: XCTestCase {
                 } else {
                     scrollTo(app.buttons["Overlay settings"], in: app)
                     app.buttons["Overlay settings"].tap()
-                    XCTAssertTrue(app.buttons["applyOverlayURL"].waitForExistence(timeout: 5))
+                    XCTAssertTrue(app.textFields["overlayURL"].waitForExistence(timeout: 5))
                 }
             }
             app.terminate()
@@ -560,7 +560,7 @@ final class SetupScreenTests: XCTestCase {
             } else {
                 openOverlay(app)
                 XCTAssertFalse(app.textFields["overlayURL"].isEnabled)
-                XCTAssertFalse(app.buttons["applyOverlayURL"].isEnabled)
+                XCTAssertFalse(app.buttons["Use reference URL"].isEnabled)
             }
             app.terminate()
         }
@@ -1125,29 +1125,53 @@ final class SetupScreenTests: XCTestCase {
         let app = fixtureApp(largeText: true)
         openOverlay(app)
         XCTAssertTrue(app.textFields["overlayURL"].isEnabled)
-        scrollTo(app.buttons["applyOverlayURL"], in: app)
-        XCTAssertTrue(app.buttons["applyOverlayURL"].isEnabled)
+        scrollTo(app.buttons["Use reference URL"], in: app)
+        XCTAssertTrue(app.buttons["Use reference URL"].isEnabled)
         try auditInterface(app)
     }
 
-    func testOverlayDraftIsDiscardedAndInvalidApplyKeepsConfiguration() throws {
+    func testOverlayURLSavesAutomaticallyAndInvalidEditsKeepSavedURL() throws {
         XCUIDevice.shared.orientation = .portrait
         let app = fixtureApp()
         openOverlay(app)
         let field = app.textFields["overlayURL"]
         let original = field.value as? String
-        app.buttons["Use reference URL"].tap()
-        XCTAssertEqual(field.value as? String, "https://overlay.heren11.nl/")
-        app.buttons["Done"].tap()
-        openOverlay(app)
-        XCTAssertEqual(field.value as? String, original)
+        let close = app.navigationBars["Overlay"].buttons["Done"]
+        let custom = "https://example.invalid/"
+        let reference = "https://overlay.heren11.nl/"
+        let saved = app.staticTexts["URL saved securely on this device"]
+
         field.tap()
-        field.typeText("http://invalid.example")
-        app.buttons["Apply URL"].tap()
+        field.typeText(custom)
+        XCTAssertFalse(saved.exists)
+        close.tap()
+        openOverlay(app)
+        XCTAssertEqual(field.value as? String, custom)
+
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: custom.count))
+        field.typeText("http://invalid.example\n")
         XCTAssertTrue(app.staticTexts["Enter an HTTPS URL without username or password."].waitForExistence(timeout: 3))
-        app.buttons["Done"].tap()
+        close.tap()
+        let error = app.alerts["Could not save overlay URL"]
+        XCTAssertTrue(error.waitForExistence(timeout: 3))
+        error.buttons["Discard changes"].tap()
+        openOverlay(app)
+        XCTAssertEqual(field.value as? String, custom)
+
+        app.buttons["Use reference URL"].tap()
+        XCTAssertEqual(field.value as? String, reference)
+        XCTAssertTrue(saved.exists)
+        close.tap()
+        openOverlay(app)
+        XCTAssertEqual(field.value as? String, reference)
+
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: reference.count))
+        close.tap()
         openOverlay(app)
         XCTAssertEqual(field.value as? String, original)
+        XCTAssertTrue(app.staticTexts["Overlay disabled"].exists)
     }
 
     func testLargestTextRemainsAccessibleInLandscape() throws {

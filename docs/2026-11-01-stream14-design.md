@@ -128,10 +128,12 @@ capture are outside scope.
 
 ## Web overlay
 
-An optional operator-supplied HTTPS URL is stored in Keychain. Edit a draft and
-explicitly apply it while idle or in preview. Invalid input or storage failure
-leaves the active source unchanged. Clearing the URL explicitly disables the
-overlay. **Use reference URL** fills the draft with `https://overlay.heren11.nl/`.
+While idle or in preview, the app saves a valid HTTPS overlay URL to Keychain
+automatically when the operator finishes editing or leaves Overlay settings.
+Invalid input or a storage failure preserves the active source. The close button
+offers to keep editing or discard a draft if it cannot be saved. Leaving the
+field empty disables the overlay. **Use reference URL** immediately saves
+`https://overlay.heren11.nl/`.
 A configured overlay must be ready before Go Live. The operator can reload it
 or hide/show it manually.
 Keep the overlay status current while allowing 10 seconds of continuous
