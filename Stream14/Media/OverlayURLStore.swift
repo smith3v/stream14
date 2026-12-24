@@ -3,6 +3,8 @@ import Security
 
 /// URLs may contain access tokens. Keep the entire value in device-only Keychain.
 enum OverlayURLStore {
+    static let referenceURL = "https://overlay.heren11.nl/"
+
     private static var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "com.smith3v.stream14.overlay",
